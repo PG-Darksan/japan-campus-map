@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全国大学キャンパスマップ — 学部検索・偏差値絞り込み対応 | Japan Campus Atlas</title>
+  <meta name="description" content="全国47都道府県の国公立・私立大学キャンパスを地図で一覧表示。学部検索でその学部があるキャンパスだけを抽出し、偏差値スライダー・設置区分・エリアで直感的に絞り込めます。" />
+  <meta property="og:title" content="全国大学キャンパスマップ — 学部検索・偏差値絞り込み対応" />
+  <meta property="og:description" content="全国47都道府県・400以上の大学キャンパスを地図上で探索。学部名で該当キャンパスのみを表示し、偏差値範囲でかんたん絞り込み。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pg-darksan.github.io/japan-campus-map/" />
+  <meta name="theme-color" content="#1b5e4b" />
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet & MarkerCluster -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "全国大学キャンパスマップ",
+    "alternateName": "Japan Campus Atlas",
+    "url": "https://pg-darksan.github.io/japan-campus-map/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ja",
+    "description": "全国47都道府県の大学キャンパスの場所を地図上で検索し、学部検索・偏差値絞り込みができるインタラクティブWebアプリ。"
+  }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== Top Navigation Header ==================== -->
+    <header class="site-header" id="site-header">
+      <div class="header-left">
+        <a href="./" class="brand" aria-label="全国大学キャンパスマップ トップ">
+          <img src="./favicon.svg" alt="" class="brand-icon" width="34" height="34" />
+          <div class="brand-titles">
+            <h1 class="brand-title">全国大学キャンパスマップ</h1>
+            <span class="brand-sub">JAPAN CAMPUS ATLAS · 47都道府県対応</span>
+          </div>
+        </a>
+
+        <div class="header-stat-pill" id="header-stat-pill" aria-live="polite">
+          <span>表示中</span>
+          <span class="stat-num" id="header-campus-count">—</span>
+          <span>キャンパス /</span>
+          <span class="stat-num" id="header-univ-count">—</span>
+          <span>大学</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Visitor Counter (来客数カウンター) -->
+        <div class="visitor-counter" id="visitor-counter" title="このサイトの累計来客数と本日の来客数">
+          <svg class="vc-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span class="vc-group">
+            <span class="vc-label">来客数</span>
+            <span class="vc-num" id="visitor-total">—</span>
+          </span>
+          <span class="vc-today-wrap">
+            <span class="vc-sep">/</span>
+            <span class="vc-group">
+              <span class="vc-label">本日</span>
+              <span class="vc-num" id="visitor-today">—</span>
+            </span>
+          </span>
+        </div>
+
+        <!-- HisatorNotebook Header PR Badge -->
+        <a
+          href="https://hisator-notebook.com/"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="header-pr-link"
+          id="header-hisator-pr"
+          title="広告・PR：HisatorNotebook — マインドマップ×AIノートアプリ"
+        >
+          <img src="./assets/hisator-icon.webp" alt="HisatorNotebook" width="20" height="20" decoding="async" />
+          <span class="header-pr-name">HisatorNotebook</span>
+          <span class="pr-tag">PR</span>
+        </a>
+
+        <!-- Saved / Bookmark Filter Toggle -->
+        <button type="button" class="icon-btn" id="saved-filter-btn" aria-pressed="false" title="保存した志望キャンパスだけを表示">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span class="icon-btn-label">志望校</span>
+          <span class="saved-badge" id="saved-count-badge" hidden>0</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button type="button" class="icon-btn icon-btn-square" id="theme-toggle-btn" aria-label="ダークモード切替" title="ライト / ダーク切替">
+          <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== Mobile View Switcher ==================== -->
+    <div class="mobile-view-bar" id="mobile-view-bar">
+      <div class="mobile-tabs" role="tablist" aria-label="表示切替">
+        <button type="button" class="mobile-tab is-active" id="mobile-tab-map" role="tab" aria-selected="true">地図を見る</button>
+        <button type="button" class="mobile-tab" id="mobile-tab-list" role="tab" aria-selected="false">検索・一覧 (<span id="mobile-count">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- ==================== Main Split Workspace ==================== -->
+    <main class="workspace" id="workspace" data-mobile-view="map">
+      <!-- Left Sidebar: Filters + Campus List + HisatorNotebook PR -->
+      <aside class="sidebar" id="sidebar" aria-label="検索・絞り込みパネル">
+        <div class="filter-scroll">
+          <!-- 1. Faculty Search (学部検索) -->
+          <div class="filter-section">
+            <div class="filter-label-row">
+              <label for="faculty-input" class="filter-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+                <span>学部検索（該当キャンパスのみ表示）</span>
+              </label>
+              <span class="filter-active-badge" id="faculty-mode-badge" hidden>学部抽出中</span>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                id="faculty-input"
+                class="text-input"
+                placeholder="学部名を入力（例: 理工, 医学, 薬学, 法学, 情報, 建築）"
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="faculty-suggestions"
+              />
+              <button type="button" class="input-clear-btn" id="faculty-clear-btn" aria-label="学部検索をクリア" hidden>&times;</button>
+              <div class="suggestions-box" id="faculty-suggestions" role="listbox" hidden></div>
+            </div>
+            <div class="chip-scroll" id="faculty-cat-chips" role="group" aria-label="学部系統クイック選択">
+              <button type="button" class="chip is-active" data-cat="all">すべて</button>
+              <button type="button" class="chip" data-cat="sci">理・工・建築</button>
+              <button type="button" class="chip" data-cat="info">情報・DS</button>
+              <button type="button" class="chip" data-cat="med">医・歯・薬</button>
+              <button type="button" class="chip" data-cat="nurse">看護・医療</button>
+              <button type="button" class="chip" data-cat="law">法・政治</button>
+              <button type="button" class="chip" data-cat="econ">経済・経営・商</button>
+              <button type="button" class="chip" data-cat="hum">文・人文・外語</button>
+              <button type="button" class="chip" data-cat="intl">国際・総合政策</button>
+              <button type="button" class="chip" data-cat="edu">教育・心理・福祉</button>
+              <button type="button" class="chip" data-cat="agri">農・獣医・生命</button>
+              <button type="button" class="chip" data-cat="art">芸術・体育</button>
+            </div>
+          </div>
+
+          <!-- 2. Hensachi Range Filter (偏差値絞り込み) -->
+          <div class="filter-section">
+            <div class="hensachi-box">
+              <div class="filter-label-row" style="margin-bottom:2px;">
+                <span class="filter-label">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                  </svg>
+                  <span>偏差値で絞り込み</span>
+                </span>
+                <span class="hensachi-readout" id="hensachi-readout">35.0 〜 72.5（すべて）</span>
+              </div>
+
+              <div class="dual-slider">
+                <div class="dual-slider-track"></div>
+                <div class="dual-slider-fill" id="hensachi-fill"></div>
+                <input type="range" id="hensachi-min" min="35" max="72.5" step="2.5" value="35" aria-label="最小偏差値" />
+                <input type="range" id="hensachi-max" min="35" max="72.5" step="2.5" value="72.5" aria-label="最大偏差値" />
+              </div>
+
+              <div class="slider-scale" aria-hidden="true">
+                <span>35</span>
+                <span>45</span>
+                <span>55</span>
+                <span>65</span>
+                <span>72.5</span>
+              </div>
+
+              <div class="chip-row" id="hensachi-presets" role="group" aria-label="偏差値プリセット">
+                <button type="button" class="chip chip-sm is-active" data-min="35" data-max="72.5">すべて</button>
+                <button type="button" class="chip chip-sm" data-min="65" data-max="72.5">難関 65+</button>
+                <button type="button" class="chip chip-sm" data-min="57.5" data-max="65">上位 57.5–65</button>
+                <button type="button" class="chip chip-sm" data-min="50" data-max="57.5">中堅 50–57.5</button>
+                <button type="button" class="chip chip-sm" data-min="35" data-max="50">〜50</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. University / Campus / Station / Group Search -->
+          <div class="filter-section">
+            <div class="filter-label-row">
+              <label for="keyword-input" class="filter-label">大学名・キャンパス・駅名・大学群</label>
+              <span class="filter-hint">旧帝大・早慶・MARCH・関関同立 等も可</span>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <input
+                type="text"
+                id="keyword-input"
+                class="text-input"
+                placeholder="例: 早稲田, 駒場, 渋谷, MARCH, 旧帝大, 関関同立"
+                autocomplete="off"
+              />
+              <button type="button" class="input-clear-btn" id="keyword-clear-btn" aria-label="キーワードをクリア" hidden>&times;</button>
+            </div>
+          </div>
+
+          <!-- 4. Establishment Type, Prefecture & Sort -->
+          <div class="filter-section">
+            <div class="chip-row" id="type-chips" role="group" aria-label="設置区分">
+              <button type="button" class="chip chip-sm is-active" data-type="all">すべて</button>
+              <button type="button" class="chip chip-sm" data-type="国立"><span class="chip-dot dot-national"></span>国立</button>
+              <button type="button" class="chip chip-sm" data-type="公立"><span class="chip-dot dot-public"></span>公立</button>
+              <button type="button" class="chip chip-sm" data-type="私立"><span class="chip-dot dot-private"></span>私立</button>
+            </div>
+
+            <div class="subfilter-grid">
+              <select id="pref-select" class="select-control" aria-label="地域・都道府県で絞り込み">
+                <option value="all">全国（47都道府県）</option>
+              </select>
+
+              <select id="sort-select" class="select-control" aria-label="並び順">
+                <option value="hensachi-desc">偏差値が高い順</option>
+                <option value="hensachi-asc">偏差値が低い順</option>
+                <option value="north-to-south">北から順（北海道→沖縄）</option>
+                <option value="name">大学名順</option>
+                <option value="distance">現在地から近い順</option>
+              </select>
+            </div>
+
+            <div class="filter-footer-row">
+              <button type="button" class="text-btn" id="reset-filters-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>絞り込みをリセット</span>
+              </button>
+              <button type="button" class="text-btn text-btn-accent" id="share-url-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                <span>検索条件をURLコピー</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Header -->
+        <div class="results-bar">
+          <div class="results-summary" id="results-summary">
+            <strong>0</strong> キャンパス（0 大学）
+          </div>
+          <button type="button" class="text-btn text-btn-accent" id="sidebar-fit-btn">地図に収める</button>
+        </div>
+
+        <!-- Scrollable Campus List + HisatorNotebook Sponsored Card -->
+        <div class="campus-list-wrap" id="campus-list-wrap">
+          <div class="campus-list" id="campus-list" role="list"></div>
+          <button type="button" class="load-more-btn" id="load-more-btn" hidden>残りのキャンパスをすべて表示</button>
+
+          <!-- HisatorNotebook Sponsored Ad Banner -->
+          <aside class="hisator-ad-card" id="sidebar-hisator-ad" aria-label="PR：HisatorNotebook のご案内">
+            <div class="hisator-ad-top">
+              <img src="./assets/hisator-icon.webp" alt="HisatorNotebook ロゴ" class="hisator-ad-logo" width="40" height="40" loading="lazy" decoding="async" />
+              <div class="hisator-ad-meta">
+                <div class="hisator-ad-eyebrow">
+                  <span class="pr-tag">広告 · PR</span>
+                  <span>Windows / Android 対応</span>
+                </div>
+                <div class="hisator-ad-name">HisatorNotebook — AI搭載オールインワンノート</div>
+              </div>
+            </div>
+            <p class="hisator-ad-desc">
+              志望校比較・オープンキャンパスの記録・過去問PDF書き込み・受験勉強の要点整理を1つのワークスペースで完結。大学入学後の講義ノート整理にも最適です。
+            </p>
+            <div class="hisator-ad-features">
+              <span>マインドマップ</span>
+              <span>PDF書き込み・要約</span>
+              <span>フリーノート</span>
+              <span>AI学習連携</span>
+            </div>
+            <a
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              class="hisator-ad-cta"
+              id="sidebar-hisator-cta"
+            >
+              <span>HisatorNotebook 公式サイトを見る</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </a>
+          </aside>
+
+          <p class="sidebar-note">
+            ※偏差値は河合塾ボーダー等を参考にした一般選抜の目安です。学部移転・新設・キャンパス変更の最新情報は各大学公式サイトをご確認ください。
+          </p>
+        </div>
+      </aside>
+
+      <!-- Right Interactive Map Stage -->
+      <section class="map-stage" aria-label="全国キャンパス地図">
+        <div id="campus-map"></div>
+
+        <!-- Floating Top-Right Map Controls -->
+        <div class="map-controls-top">
+          <div class="map-pill-group" role="group" aria-label="地図スタイル">
+            <button type="button" class="map-layer-btn is-active" data-layer="gsi-pale">淡色地図</button>
+            <button type="button" class="map-layer-btn" data-layer="osm">標準</button>
+            <button type="button" class="map-layer-btn" data-layer="gsi-photo">航空写真</button>
+          </div>
+
+          <button type="button" class="map-action-btn" id="map-fit-btn" title="絞り込み結果の全キャンパスが映る範囲にズーム">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span>範囲に収める</span>
+          </button>
+
+          <button type="button" class="map-action-btn" id="map-reset-btn" title="日本全国を表示">
+            <span>全国</span>
+          </button>
+
+          <button type="button" class="map-action-btn" id="map-locate-btn" title="現在地周辺のキャンパスを表示">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+              <circle cx="12" cy="12" r="8"></circle>
+            </svg>
+            <span>現在地</span>
+          </button>
+        </div>
+
+        <!-- Floating Bottom-Left Legend -->
+        <div class="map-legend-bar" aria-label="ピンの凡例">
+          <span class="legend-item"><span class="legend-pin pin-国立"></span>国立</span>
+          <span class="legend-item"><span class="legend-pin pin-公立"></span>公立</span>
+          <span class="legend-item"><span class="legend-pin pin-私立"></span>私立</span>
+        </div>
+
+        <!-- Slide-Over Campus Detail Drawer -->
+        <article class="detail-drawer" id="detail-drawer" aria-label="キャンパス詳細" aria-hidden="true">
+          <div class="detail-header">
+            <div class="detail-header-top">
+              <div class="card-badges" id="detail-badges"></div>
+              <div class="detail-header-actions">
+                <button type="button" class="icon-btn" id="detail-save-btn" aria-pressed="false" title="志望校リストに保存">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <span id="detail-save-label">保存</span>
+                </button>
+                <button type="button" class="icon-btn icon-btn-square" id="detail-close-btn" aria-label="詳細を閉じる">&times;</button>
+              </div>
+            </div>
+            <h2 class="detail-univ" id="detail-univ"></h2>
+            <p class="detail-campus" id="detail-campus"></p>
+          </div>
+
+          <div class="detail-body">
+            <div class="detail-meta-list" id="detail-meta"></div>
+
+            <div class="detail-actions-row">
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="detail-gmap-link">
+                <span>Google マップで経路</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </a>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn" id="detail-official-link">
+                <span>大学公式サイト ↗</span>
+              </a>
+            </div>
+
+            <h3 class="detail-section-title">
+              <span>このキャンパスの学部・偏差値目安</span>
+              <span class="filter-hint">学部クリックで全国検索</span>
+            </h3>
+            <div class="faculty-table" id="detail-faculties"></div>
+
+            <div id="detail-siblings-section" hidden>
+              <h3 class="detail-section-title">同じ大学の他キャンパス</h3>
+              <div class="sibling-list" id="detail-siblings"></div>
+            </div>
+
+            <a
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              class="detail-hisator-strip"
+              id="detail-hisator-ad"
+            >
+              <img src="./assets/hisator-icon.webp" alt="HisatorNotebook" width="34" height="34" loading="lazy" />
+              <div class="detail-hisator-copy">
+                <strong>PR · HisatorNotebook で志望校ノートを作成 ↗</strong>
+                <span>マインドマップ・PDF・AI連携で受験情報を一括整理</span>
+              </div>
+            </a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- ==================== Compact Bottom Footer ==================== -->
+    <footer class="site-footer">
+      <div class="footer-left">
+        <span>&copy; 2026 全国大学キャンパスマップ</span>
+        <span class="footer-note-extra">· 地図データ: 国土地理院 / OpenStreetMap</span>
+        <span>·</span>
+        <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer" class="footer-pr" id="footer-hisator-pr">
+          PR: HisatorNotebook（AI搭載マインドマップ＆ノートアプリ）↗
+        </a>
+      </div>
+      <div class="footer-right">
+        <span>累計来客数: <strong id="footer-visitor-total" style="font-family:var(--font-mono);color:var(--ink);">—</strong></span>
+        <span class="footer-note-extra">· 本日: <strong id="footer-visitor-today" style="font-family:var(--font-mono);color:var(--ink);">—</strong></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Leaflet & MarkerCluster Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+
+  <!-- Nationwide Campus Dataset (All 47 Prefectures) -->
+  <script src="./data/campuses-hokkaido-tohoku.js"></script>
+  <script src="./data/campuses-kanto-tokyo.js"></script>
+  <script src="./data/campuses-kanto-other.js"></script>
+  <script src="./data/campuses-chubu.js"></script>
+  <script src="./data/campuses-kinki.js"></script>
+  <script src="./data/campuses-chugoku-shikoku.js"></script>
+  <script src="./data/campuses-kyushu-okinawa.js"></script>
+  <script src="./data/campuses-supplement.js"></script>
+
+  <!-- App Logic & Visitor Counter -->
+  <script src="./js/visitor-counter.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>

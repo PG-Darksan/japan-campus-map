@@ -694,7 +694,7 @@
       dom.campusList.innerHTML =
         '<div class="empty-state">' +
         '<strong>条件に一致するキャンパスがありません</strong>' +
-        '<p>学部名・偏差値範囲・エリアの条件を少し緩めてお試しください。</p>' +
+        '<p>学部名・偏差値範囲・エリアの条件を緩める</p>' +
         '<button type="button" class="btn btn-primary" id="empty-reset-btn">絞り込みをリセット</button>' +
         '</div>';
       dom.loadMoreBtn.hidden = true;

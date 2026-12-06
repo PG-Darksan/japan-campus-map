@@ -1876,3 +1876,30 @@ a {
     display: none;
   }
 }
+
+/* ---------- HisatorNotebook PR (1 枠・フッター直前) ---------- */
+.hisator-ad-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 6px 16px;
+  background: var(--hisator-bg);
+  border-top: 1px solid var(--hisator-border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.hisator-ad-bar img { border-radius: 6px; }
+.hisator-ad-bar strong { color: var(--hisator-accent); }
+.hisator-ad-bar .hisator-ad-cta {
+  display: inline-flex;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--hisator-accent);
+  text-decoration: none;
+}

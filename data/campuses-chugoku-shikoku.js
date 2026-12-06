@@ -348,7 +348,7 @@ window.CAMPUS_DATA.push(
     lng: 131.2463,
     addr: '山口県宇部市南小串1-1-1',
     access: 'JR宇部線 宇部新川駅 徒歩10分',
-    url: 'https://www.med.yamaguchi-u.ac.jp/',
+    url: 'https://www.yamaguchi-u.ac.jp/',
     f: [
       { n: '医学部医学科', cat: 'med', min: 65.0, max: 65.0 },
       { n: '医学部保健学科', cat: 'nurse', min: 47.5, max: 50.0 }
@@ -365,7 +365,7 @@ window.CAMPUS_DATA.push(
     lng: 131.2722,
     addr: '山口県宇部市常盤台2-16-1',
     access: 'JR宇部新川駅 バス15分（工学部前）',
-    url: 'https://www.eng.yamaguchi-u.ac.jp/',
+    url: 'https://www.yamaguchi-u.ac.jp/',
     f: [
       { n: '工学部', cat: 'sci', min: 47.5, max: 50.0 }
     ]

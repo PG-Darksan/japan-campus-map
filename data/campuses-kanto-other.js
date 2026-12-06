@@ -1072,8 +1072,7 @@ window.CAMPUS_DATA.push(
     access: '相鉄いずみ野線 緑園都市駅 徒歩3分',
     url: 'https://www.ferris.ac.jp/',
     f: [
-      { n: 'グローバル教養学部（2025年再編）', cat: 'intl', min: 42.5, max: 47.5 },
-      { n: '音楽学部', cat: 'art', min: 40.0, max: 45.0 }
+      { n: 'グローバル教養学部（2025年再編）', cat: 'intl', min: 42.5, max: 47.5 }
     ]
   }
 );

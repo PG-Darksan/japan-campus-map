@@ -2,7 +2,7 @@
 
 全国47都道府県の大学キャンパスの場所をインタラクティブ地図で探索できるWebサイトです。
 
-- **公開URL（GitHub Pages）**: https://pg-darksan.github.io/japan-campus-map/
+- **公開URL（GitHub Pages）**: https://japan-campus-map.hisator-notebook.com/
 
 ## 主な機能
 
